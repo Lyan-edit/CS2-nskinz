@@ -11,24 +11,34 @@
 
 namespace nskinzcs2::compatibility
 {
-inline constexpr std::string_view kVerifiedClientVersion = "2000950";
-inline constexpr std::string_view kVerifiedPatchVersion = "1.42.0.1";
-inline constexpr std::string_view kVerifiedSourceRevision = "11268945";
-inline constexpr std::string_view kVerifiedHlaeVersion = "2.193.0.0";
-// C_EconWearable Schema size retained by the installed build 2000943 class
-// metadata and cross-checked against both allocator immediates.
+inline constexpr std::string_view kVerifiedClientVersion = "2000955";
+inline constexpr std::string_view kVerifiedPatchVersion = "1.42.0.2";
+inline constexpr std::string_view kVerifiedSourceRevision = "11349698";
+inline constexpr std::string_view kVerifiedHlaeVersion = "2.193.2.0";
+
+// Match a complete tuple. A matching version alone does not authorize any
+// calls. The installers still check the actual interfaces, signatures and fields.
+constexpr bool IsInspectedBuild(std::string_view client, std::string_view patch,
+    std::string_view revision) noexcept
+{
+    return (client == kVerifiedClientVersion && patch == kVerifiedPatchVersion &&
+            revision == kVerifiedSourceRevision) ||
+           (client == "2000952" && patch == "1.42.0.1" && revision == "11314713");
+}
+
+// C_EconWearable class size retained in both inspected client schemas.
 inline constexpr std::uint32_t kWearableSchemaClassSize = 0x1920;
 
 inline constexpr char kSource2ClientInterface[] = "Source2Client002";
 inline constexpr char kResourceSystemInterface[] = "ResourceSystem013";
 inline constexpr char kFileSystemInterface[] = "VFileSystem017";
 inline constexpr std::size_t kFrameStageNotifyVtableIndex = 36;
-// ClientFrameStage_t layout re-verified with HLAE 2.193.0. Runtime polling must run at
+// ClientFrameStage_t layout for HLAE 2.193.2. Runtime polling must run at
 // FRAME_RENDER_PASS; using the previous value (11) leaves every manual Update
 // pending forever even though FrameStageNotify callbacks are active.
 inline constexpr int kFrameStartStage = 0;
 inline constexpr int kFrameRenderPassStage = 12;
-// Source2EngineToClient001 layout verified on HLAE 2.193.0 / CS2 build 2000943.
+// Source2EngineToClient001 slots shared by the offline Demo bridge.
 inline constexpr std::size_t kEngineIsPlayingDemoVtableIndex = 42;
 inline constexpr std::size_t kEngineGetDemoFilePathVtableIndex = 43;
 inline constexpr std::size_t kEngineGetLevelNameShortVtableIndex = 65;
@@ -183,7 +193,8 @@ std::size_t CountPatternMatches(std::span<const std::uint8_t> bytes, std::string
 std::filesystem::path FindCs2InstallRoot(const std::filesystem::path& starting_path);
 InstalledReport ScanInstalledCs2(const std::filesystem::path& install_root);
 std::vector<std::wstring> BuildRuntimeCompatibilityDiagnostics();
-bool IsHlae21911InterfaceCombination(
+std::wstring HlaeLauncherVersion(const std::filesystem::path& source2_module);
+bool IsSupportedInterfaceCombination(
     std::string_view source2_client,
     std::string_view resource_system,
     std::string_view file_system) noexcept;

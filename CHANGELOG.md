@@ -1,5 +1,14 @@
 # Changelog / 更新记录
 
+## [0.7.9] - 2026-12-19
+
+- 基于 0.7.8 正式版适配 CS2 2000955（1.42.0.2），保留 HLAE 2.193.2。更新手套字段初始值，增加客户端、启动器版本和物品目录核验。
+- 补全 20 张新加坡 2026 冠军签名贴纸的简中显示名。官方简中名称可用时优先使用。
+- Update the 0.7.8 release for CS2 2000955 (1.42.0.2) with HLAE 2.193.2. Refresh the initial glove layout and check the client, launcher and item catalog.
+- Supply Simplified Chinese labels for 20 Singapore 2026 Champion autographs when the corresponding localized names are missing.
+
+See [release notes](docs/releases/v0.7.9.md).
+
 ## [0.7.8] - 2026-11-25
 
 - 枪械涂装应用会绑定目标玩家当时携带的所选枪械，即使切到刀或手枪也可应用。后来拾取的其它枪保持原涂装。

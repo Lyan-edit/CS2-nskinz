@@ -9,7 +9,7 @@
 namespace nskinzcs2::live_port {
 
 // Everything nSkinzLive reads from CS2. Field offsets come from the game's own schema system at start-up, so they
-// follow game updates by themselves; the numbers in game.cpp are only a fallback (CS2 build 14196, 2026-11-09).
+// follow game updates by themselves. The initial layout in game.cpp does not authorize live writes.
 // Virtual-function indexes cannot be read that way: they are listed in Game::Indexes and can be overridden in
 // nSkinzLive.cfg if a CS2 update moves them.
 

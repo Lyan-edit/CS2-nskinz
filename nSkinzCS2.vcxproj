@@ -49,7 +49,8 @@
   <PropertyGroup>
     <IntDir>$(ProjectDir)build\$(Configuration)\$(ProjectName)\</IntDir>
     <OutDir>$(ProjectDir)build\$(Configuration)\</OutDir>
-    <TargetName>Lyan_nskinz-v0.7.8</TargetName>
+    <NSkinzVersion>0.7.9</NSkinzVersion>
+    <TargetName>Lyan_nskinz-v$(NSkinzVersion)</TargetName>
     <VCToolsVersion>14.44.35207</VCToolsVersion>
     <IncludePath>$(ProjectDir)src;$(ProjectDir)third_party\imgui;$(ProjectDir)third_party\imgui\backends;$(ProjectDir)third_party\json;$(ProjectDir)third_party\MinHook\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
@@ -208,6 +209,9 @@
     <None Include="src\UI\Shaders\ImGuiPixel.hlsl" />
   </ItemGroup>
   <ItemGroup>
+    <ResourceCompile Include="src\Resources\Version.rc">
+      <PreprocessorDefinitions>NSKINZ_VERSION=$(NSkinzVersion);NSKINZ_VERSION_TUPLE=$(NSkinzVersion.Replace('.', ',')),0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
     <ResourceCompile Include="src\Resources\NskinDemoRewriter.rc" />
     <ResourceCompile Include="src\Resources\RadarReferences.rc" />
     <ResourceCompile Include="src\Resources\MapMaterials.rc" />

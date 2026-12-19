@@ -1405,6 +1405,29 @@ std::string TryResolveLocalizedText(
     return {};
 }
 
+std::string ResolveStickerName(std::string_view token,
+    const std::unordered_map<std::string, std::string>& localization)
+{
+    // A champion release can arrive before its translated names. Use the
+    // matching signature from this language only until the exact token ships.
+    constexpr std::string_view suffix = "_champion";
+    if (!token.ends_with(suffix) || token.find("_signature_") == std::string_view::npos)
+        return ResolveLocalizedText(token, localization);
+    if (auto official = TryResolveLocalizedText(token, localization); !official.empty())
+        return official;
+
+    auto base = TryResolveLocalizedText(token.substr(0, token.size() - suffix.size()), localization);
+    const auto separator = base.rfind(" | ");
+    if (separator == std::string::npos || separator == 0)
+        return HumanizeIdentifier(token);
+    const bool chinese = nskinzcs2::localization::IsChinese();
+    if (base[separator - 1] == ')' && base.rfind(" (", separator) != std::string::npos)
+        base.insert(separator - 1, chinese ? "，冠军" : ", Champion");
+    else
+        base.insert(separator, chinese ? " (冠军)" : " (Champion)");
+    return base;
+}
+
 std::string StripRichTextAndCollapseWhitespace(std::string_view value)
 {
     std::string result;
@@ -2147,7 +2170,7 @@ std::optional<nskinzcs2::model::Catalog> nskinzcs2::CatalogBuilder::BuildCatalog
             continue;
         }
 
-        auto name = ResolveLocalizedText(item_name, localization);
+        auto name = ResolveStickerName(item_name, localization);
         if (name.empty())
         {
             name = HumanizeIdentifier(raw_name);

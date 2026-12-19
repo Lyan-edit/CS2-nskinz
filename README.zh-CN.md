@@ -1,4 +1,4 @@
-[![nSkinzCS2 HLAE 离线 Demo 皮肤工具](./docs/assets/nskinz-banner.svg?v=0.7.8)](./docs/assets/nskinz-banner.svg?v=0.7.8)
+[![nSkinzCS2 HLAE 离线 Demo 皮肤工具](./docs/assets/nskinz-banner.svg?v=0.7.9)](./docs/assets/nskinz-banner.svg?v=0.7.9)
 
 <h3 align="center">面向 HLAE Demo 回放的 Counter-Strike 2 离线外观工具</h3>
 
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lyan-edit/CS2-nskinz/releases/tag/v0.7.8"><img src="https://img.shields.io/badge/release-v0.7.8-2ea043?style=flat-square" alt="最新正式版"></a>
+  <a href="./docs/releases/v0.7.9.md"><img src="https://img.shields.io/badge/version-v0.7.9-2ea043?style=flat-square" alt="源码版本"></a>
   <a href="https://github.com/Lyan-edit/CS2-nskinz/releases"><img src="https://img.shields.io/github/downloads/Lyan-edit/CS2-nskinz/total?style=flat-square&label=下载量" alt="下载量"></a>
   <a href="https://github.com/Lyan-edit/CS2-nskinz"><img src="https://img.shields.io/github/stars/Lyan-edit/CS2-nskinz?style=flat-square" alt="Stars"></a>
   <a href="https://github.com/Lyan-edit/CS2-nskinz/network/members"><img src="https://img.shields.io/github/forks/Lyan-edit/CS2-nskinz?style=flat-square" alt="Forks"></a>
@@ -21,20 +21,20 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lyan-edit/CS2-nskinz/releases/download/v0.7.8/Lyan_nskinz-v0.7.8.dll"><img src="https://img.shields.io/badge/下载-中英文共用%20DLL-0969da?style=for-the-badge" alt="Bilingual DLL"></a>
-  <a href="https://github.com/Lyan-edit/CS2-nskinz/releases/tag/v0.7.8"><img src="https://img.shields.io/badge/Release-v0.7.8-2ea043?style=for-the-badge" alt="v0.7.8 发布说明"></a>
+  <a href="https://github.com/Lyan-edit/CS2-nskinz/releases/latest"><img src="https://img.shields.io/badge/下载-中英文共用%20DLL-0969da?style=for-the-badge" alt="Bilingual DLL"></a>
+  <a href="./docs/releases/v0.7.9.md"><img src="https://img.shields.io/badge/Release-v0.7.9-2ea043?style=for-the-badge" alt="v0.7.9 发布说明"></a>
   <a href="https://github.com/Lyan-edit/CS2-nskinz/issues/new/choose"><img src="https://img.shields.io/badge/提交问题-f85149?style=for-the-badge" alt="提交问题"></a>
 </p>
 
 > **安全提示：** nSkinzCS2 只用于通过 HLAE、带 `-insecure` 启动的离线 Demo 回放。请勿加载到 VAC 保护服务器或任何联机服务器。超出此范围使用造成的账号风险由使用者自行承担。
 
-## v0.7.8 更新
+## v0.7.9 更新
 
 [官方 Wiki 使用手册](https://github.com/Lyan-edit/CS2-nskinz/wiki) · [手册源码与离线阅读](docs/wiki/Home.md)
 
-枪械涂装可直接应用到目标玩家身上携带的所选枪械，无需先切出来。已换肤的枪丢出后保留涂装，后来捡到的其它枪保留原涂装。结果栏显示游戏端是否确认应用。
+基于 v0.7.8 正式版适配 **CS2 2000955 / 1.42.0.2**，继续使用 **HLAE 2.193.2**。更新手套字段初始值和版本诊断，补全 20 张新加坡 2026 冠军签名贴纸的简中名称。枪械仍可在背负时应用，离手后保留涂装。
 
-详见[双语发布说明](docs/releases/v0.7.8.md)。本机核验客户端为 **CS2 2000950 / 1.42.0.1**。用户已在前述测试版验证应用及离手效果。
+已核对两个版本的客户端文件。游戏内画面尚待实测，详见[双语版本说明](docs/releases/v0.7.9.md)。
 
 ## 当前功能与应用路径
 
@@ -55,10 +55,10 @@
 ## 快速开始
 
 1. 完整退出加载了旧 DLL 的 CS2/HLAE，使用 HLAE、带 `-insecure` 启动并播放离线 Demo。
-2. 从本页下载中英文共用的单个 DLL，放入可写文件夹。在控制台执行（替换为实际路径）：
+2. 将本版的中英文共用 DLL 放入可写文件夹。按实际路径在控制台执行以下命令。
 
 ```text
-mirv_loadlibrary "D:\Lyan_nskinz-v0.7.8.dll"
+mirv_loadlibrary "D:\Lyan_nskinz-v0.7.9.dll"
 ```
 
 3. 按 `Insert` 打开独立面板。填写目标当前持枪者 XUID，选择外观，点击该项的智能应用按钮。
@@ -90,11 +90,11 @@ ReShade 效果独立控制。Insert 收起当前面板会交还游戏焦点，F8
 
 下面是当前 MainWindow 原生渲染导出的真实截图；没有连接游戏或模拟键盘。五槽贴纸及具体枪型预览均保留。
 
-![nSkinzCS2 v0.7.8 控制面板](./docs/assets/control-panel.png?v=0.7.8)
+![nSkinzCS2 v0.7.9 控制面板](./docs/assets/control-panel.png?v=0.7.9)
 
 ## 源码、验证与授权
 
-Release 提供一个中英文共用 DLL、完整包、对应源码和 SHA-256 校验。验证说明见[发布记录](docs/releases/v0.7.8.md)，历史更新保留在 [CHANGELOG](CHANGELOG.md) 与 [docs/releases](docs/releases)。
+Release 提供一个中英文共用 DLL、完整包、对应源码和 SHA-256 校验。验证说明见[发布记录](docs/releases/v0.7.9.md)，历史更新保留在 [CHANGELOG](CHANGELOG.md) 与 [docs/releases](docs/releases)。
 
 第三方组件的必要许可证和署名见 [NOTICE](NOTICE.md) 与 [第三方声明](THIRD_PARTY_NOTICES.md)。
 

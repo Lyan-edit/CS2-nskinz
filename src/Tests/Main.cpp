@@ -1,5 +1,7 @@
 #include "Core/Config.hpp"
 #include "Core/BuildConfig.hpp"
+#include "Core/SmartApply.hpp"
+#include "Runtime/LiveHotpatch.hpp"
 #include "Core/Log.hpp"
 #include "Cs2/Catalog.hpp"
 #include "Cs2/CatalogStore.hpp"
@@ -397,25 +399,44 @@ void TestCatalogStoreRoundTrip()
 void TestCompatibilityManifest()
 {
     using namespace nskinzcs2::compatibility;
-    Expect(kFrameStageNotifyVtableIndex == 36, "HLAE 2.192.8 FrameStageNotify slot should remain explicit");
-    Expect(kFrameStartStage == 0, "HLAE 2.192.8 FRAME_START value should remain explicit");
-    Expect(kFrameRenderPassStage == 12, "HLAE 2.192.8 FRAME_RENDER_PASS value should remain explicit");
-    Expect(kEngineIsPlayingDemoVtableIndex == 42, "HLAE 2.192.8 IsPlayingDemo slot should remain explicit");
-    Expect(kEngineGetDemoFilePathVtableIndex == 43, "HLAE 2.192.8 GetDemoFilePath slot should remain explicit");
-    Expect(kEngineGetLevelNameShortVtableIndex == 65, "HLAE 2.192.8 GetLevelNameShort slot should remain explicit");
-    Expect(kEngineGetDemoFileVtableIndex == 69, "HLAE 2.192.8 GetDemoFile slot should remain explicit");
-    Expect(kEngineExecuteClientCmdVtableIndex == 51, "HLAE 2.192.8 ExecuteClientCmd slot should remain explicit");
-    Expect(kDemoFileGetTickVtableIndex == 3, "HLAE 2.192.8 demo tick slot should remain explicit");
-    Expect(kDemoFileIsPlayingVtableIndex == 11, "HLAE 2.192.8 IDemoFile IsPlayingDemo slot should remain explicit");
-    Expect(kDemoFileIsPausedVtableIndex == 12, "HLAE 2.192.8 IDemoFile IsDemoPaused slot should remain explicit");
+    Expect(IsInspectedBuild("2000955", "1.42.0.2", "11349698") &&
+           IsInspectedBuild("2000952", "1.42.0.1", "11314713") &&
+           !IsInspectedBuild("2000952", "1.42.0.2", "11349698") &&
+           !IsInspectedBuild("2000955", "1.42.0.2", "11314713") &&
+           !IsInspectedBuild("2000955", "1.42.0.1", "11349698") &&
+           !IsInspectedBuild("", "", ""),
+           "CS2 build checks must distinguish partial updates and missing metadata");
+    Expect(kVerifiedHlaeVersion == "2.193.2.0" && HlaeLauncherVersion({}).empty(),
+        "HLAE version reporting must not infer a launcher from an absent module");
+    if (const auto* root = _wgetenv(L"NSKINZCS2_HLAE_ROOT"); root && *root)
+    {
+        const auto module = std::filesystem::path(root) / "x64" / "AfxHookSource2.dll";
+        Expect(std::filesystem::is_regular_file(module), "requested HLAE x64 Source 2 module absent");
+        const auto launcher = HlaeLauncherVersion(module);
+        Expect(launcher == std::wstring(kVerifiedHlaeVersion.begin(), kVerifiedHlaeVersion.end()),
+            "requested HLAE launcher differs from the target version");
+        std::cout << "hlae_launcher_metadata=PASS; version=" << kVerifiedHlaeVersion
+                  << "; x64_module_present=1; game_started=0\n";
+    }
+    Expect(kFrameStageNotifyVtableIndex == 36, "HLAE 2.193.2 FrameStageNotify slot should remain explicit");
+    Expect(kFrameStartStage == 0, "HLAE 2.193.2 FRAME_START value should remain explicit");
+    Expect(kFrameRenderPassStage == 12, "HLAE 2.193.2 FRAME_RENDER_PASS value should remain explicit");
+    Expect(kEngineIsPlayingDemoVtableIndex == 42, "HLAE 2.193.2 IsPlayingDemo slot should remain explicit");
+    Expect(kEngineGetDemoFilePathVtableIndex == 43, "HLAE 2.193.2 GetDemoFilePath slot should remain explicit");
+    Expect(kEngineGetLevelNameShortVtableIndex == 65, "HLAE 2.193.2 GetLevelNameShort slot should remain explicit");
+    Expect(kEngineGetDemoFileVtableIndex == 69, "HLAE 2.193.2 GetDemoFile slot should remain explicit");
+    Expect(kEngineExecuteClientCmdVtableIndex == 51, "HLAE 2.193.2 ExecuteClientCmd slot should remain explicit");
+    Expect(kDemoFileGetTickVtableIndex == 3, "HLAE 2.193.2 demo tick slot should remain explicit");
+    Expect(kDemoFileIsPlayingVtableIndex == 11, "HLAE 2.193.2 IDemoFile IsPlayingDemo slot should remain explicit");
+    Expect(kDemoFileIsPausedVtableIndex == 12, "HLAE 2.193.2 IDemoFile IsDemoPaused slot should remain explicit");
     Expect(
         kWearableSchemaClassSize == 0x1920,
-        "CS2 2000935 C_EconWearable Schema size must remain explicit");
+        "C_EconWearable Schema size must remain explicit");
     Expect(
-        IsHlae21911InterfaceCombination("Source2Client002", "ResourceSystem013", "VFileSystem017"),
-        "verified HLAE 2.192.8 interfaces should be accepted");
+        IsSupportedInterfaceCombination("Source2Client002", "ResourceSystem013", "VFileSystem017"),
+        "verified HLAE 2.193.2 interfaces should be accepted");
     Expect(
-        !IsHlae21911InterfaceCombination("Source2Client001", "ResourceSystem013", "VFileSystem017"),
+        !IsSupportedInterfaceCombination("Source2Client001", "ResourceSystem013", "VFileSystem017"),
         "an unverified Source2Client interface should be rejected");
 
     const std::array<std::uint8_t, 12> bytes {
@@ -548,12 +569,9 @@ void TestInstalledCompatibilityIfRequested()
             << result.pe_timestamp << std::dec << '\n';
     }
     Expect(!report.install_root.empty(), "--cs2-root must resolve to a CS2 installation");
-    Expect(report.client_version == nskinzcs2::compatibility::kVerifiedClientVersion,
-        "installed CS2 ClientVersion differs from the verified baseline");
-    Expect(report.patch_version == nskinzcs2::compatibility::kVerifiedPatchVersion,
-        "installed CS2 PatchVersion differs from the verified baseline");
-    Expect(report.source_revision == nskinzcs2::compatibility::kVerifiedSourceRevision,
-        "installed CS2 SourceRevision differs from the verified baseline");
+    Expect(nskinzcs2::compatibility::IsInspectedBuild(
+        report.client_version, report.patch_version, report.source_revision),
+        "installed CS2 client, patch and source revision are not an inspected combination");
     Expect(report.RequiredSignaturesUnique(), "all required installed CS2 signatures must match exactly once");
 }
 
@@ -2932,6 +2950,18 @@ void TestCatalogFromGameText()
             "item_name" "#StickerKit_crown"
             "sticker_material" "crown/crown"
         }
+        "12711"
+        {
+            "item_name" "#StickerKit_singapore2026_signature_fallen_champion"
+        }
+        "12713"
+        {
+            "item_name" "#StickerKit_singapore2026_signature_fallen_holo_champion"
+        }
+        "12714"
+        {
+            "item_name" "#StickerKit_singapore2026_signature_fallen_gold_champion"
+        }
     }
     "keychain_definitions"
     {
@@ -2955,6 +2985,10 @@ void TestCatalogFromGameText()
         "PaintKit_Printstream" "Printstream"
         "PaintKit_GammaDoppler" "Gamma Doppler"
         "StickerKit_crown" "Crown (Foil)"
+        "StickerKit_singapore2026_signature_fallen" "FalleN | 新加坡 2026"
+        "StickerKit_singapore2026_signature_fallen_holo" "FalleN (全息) | 新加坡 2026"
+        "StickerKit_singapore2026_signature_fallen_gold" "FalleN (金色) | 新加坡 2026"
+        "StickerKit_singapore2026_signature_fallen_gold_champion" "官方冠军款"
         "Keychain_diamond_dog" "Diamond Dog"
     }
 }
@@ -2967,6 +3001,16 @@ void TestCatalogFromGameText()
         localization_text,
         inventory_icon_paths);
     Expect(catalog.has_value(), "catalog should parse from in-memory game text");
+    const auto sticker_name = [&](int id) -> std::string_view {
+        for (const auto& entry : catalog->sticker_kits)
+            if (entry.id == id) return entry.name;
+        return {};
+    };
+    Expect(sticker_name(12711) == "FalleN (冠军) | 新加坡 2026" &&
+        sticker_name(12713) == "FalleN (全息，冠军) | 新加坡 2026",
+        "missing localized champion tokens must retain player casing, finish and event");
+    Expect(sticker_name(12714) == "官方冠军款",
+        "exact game translations must take priority over derived champion names");
     Expect(catalog->runtime_populated, "text-backed catalog should mark itself populated");
     Expect(catalog->weapon_paint_kits.size() == 5, "text-backed catalog should expose full parsed paint kits");
     Expect(catalog->weapon_paint_uses_legacy_model.at(844), "Emperor explicitly requires legacy mesh");
@@ -3403,6 +3447,7 @@ void TestCatalogFromRealGameFilesIfProvided()
                    [&](const nskinzcs2::model::NamedId& value) { return value.id == definition; }),
             "every glove compatibility pair must target a selectable glove model");
     }
+    std::size_t checked_glove_finishes = 0;
     for (const auto& paint : catalog->glove_paint_kits)
     {
         if (paint.id == 0 || paint.id == 9001) continue; // No change / Workshop placeholder.
@@ -3415,9 +3460,44 @@ void TestCatalogFromRealGameFilesIfProvided()
         glove.enabled = true; glove.xuid = 123; glove.mode = nskinzcs2::model::GloveProfileMode::ModelAndFinish;
         glove.model_definition = catalog->glove_paint_compatibility.at(paint.id); glove.paint_kit = paint.id;
         config.glove_profiles.push_back(glove);
-        const auto plan = nskinzcs2::runtime::BuildDefaultDemoSkinRewritePlan(config, &*catalog);
-        Expect(plan.validation_issue.empty() && plan.glove_item_count == 2,
-            "every installed glove finish must be accepted in both T/CT Temporary Demo requests");
+        using namespace nskinzcs2;
+        const auto plan = runtime::BuildDefaultDemoSkinRewritePlan(config, &*catalog);
+        if constexpr (build::kLiveHotpatchTest)
+        {
+            Expect(plan.validation_issue.empty() && plan.glove_item_count == 0 && plan.passes.empty(),
+                "a glove alone must never create a temporary Demo in the live build");
+            const auto verify_live = [&](int carrier_definition, bool finish_only) {
+                const std::unordered_map<std::uint64_t, GloveApplyCarrier> carriers {
+                    {glove.xuid, {carrier_definition, false, 0}}};
+                const auto applied = BuildScopedApplyPlan({}, config, {ApplyScope::Glove, 0}, carriers, {}, *catalog);
+                Expect(applied.issue == ScopedApplyIssue::None && !applied.NeedsDemo() &&
+                    applied.live_changes == 1 && applied.rewrite_config.glove_profiles.empty(),
+                    "installed glove finishes must apply independently without rebuilding the Demo");
+                const auto rules = live_test::ConvertRules(applied.apply_config, carriers);
+                const auto player = rules.find(glove.xuid);
+                Expect(player != rules.end() && player->second.gloves.def == glove.model_definition &&
+                    player->second.gloves.skin.paint == paint.id &&
+                    player->second.gloves.preserveModel == finish_only,
+                    "the live rule must preserve the requested glove model, paint and mode");
+            };
+            verify_live(5028, false);
+            verify_live(5029, false);
+            config.glove_profiles.front().mode = model::GloveProfileMode::FinishOnly;
+            config.glove_profiles.front().model_definition = 0;
+            verify_live(glove.model_definition, true);
+            ++checked_glove_finishes;
+        }
+        else
+        {
+            Expect(plan.validation_issue.empty() && plan.glove_item_count == 2,
+                "the legacy rewrite build must accept both T/CT Temporary Demo requests");
+        }
+    }
+    if constexpr (nskinzcs2::build::kLiveHotpatchTest)
+    {
+        Expect(checked_glove_finishes > 0, "installed glove coverage cannot be empty");
+        std::cout << "glove_catalog_live_routes=PASS; finishes=" << checked_glove_finishes
+                  << "; stock_T_CT=PASS; finish_only=PASS; glove_rewrites=0\n";
     }
     if (const auto output = std::getenv("NSKINZCS2_CATALOG_AUDIT_OUTPUT"); output != nullptr)
     {

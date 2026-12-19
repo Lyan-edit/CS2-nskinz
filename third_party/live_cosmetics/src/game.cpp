@@ -12,7 +12,8 @@
 // Local authorized integration: isolate upstream symbols from nSkinz.
 namespace nskinzcs2::live_port {
 
-// Fallback offsets: CS2 build 14196 (2026-11-09). Replaced by live schema values in Init().
+// Initial layout checked against CS2 2000952 and 2000955. Init() reads the
+// running client's schema before discovery. Missing required fields block Apply.
 Offsets O = {
     /*identity_designerName*/ 0x20, /*identitySize*/ 0x70,
     /*ent_pEntity*/ 0x10, /*ent_iTeamNum*/ 0x3e7, /*ent_hOwnerEntity*/ 0x520,
@@ -27,10 +28,10 @@ Offsets O = {
     /*item_AttributeList*/ 0x208, /*item_NetworkedDynamicAttributes*/ 0x280,
     /*attrlist_Attributes*/ 0x8,
     /*attr_DefIndex*/ 0x30, /*attr_Value*/ 0x34, /*attr_InitialValue*/ 0x38, /*attrSize*/ 0x48,
-    /*weapon_CustomEconReloadEventId*/ 0x1b24,
+    /*weapon_CustomEconReloadEventId*/ 0x1b64,
     /*item_Initialized*/ 0x1e8,
     /*ctrl_hPlayerPawn*/ 0x92c,
-    /*pawn_EconGloves*/ 0x1770, /*pawn_NeedToReApplyGloves*/ 0x176d, /*pawn_EconGlovesChanged*/ 0x1d20,
+    /*pawn_EconGloves*/ 0x17a0, /*pawn_NeedToReApplyGloves*/ 0x179d, /*pawn_EconGlovesChanged*/ 0x1d50,
     /*ent_nSubclassID*/ 0x380, /*ent_pGameSceneNode*/ 0x330,
     /*skeleton_modelState*/ 0x140, /*modelState_ModelName*/ 0xa8,
     /*ent_VData*/ 0x388,
