@@ -1,4 +1,4 @@
-[![nSkinzCS2 offline demo cosmetic toolkit](./docs/assets/nskinz-banner.svg?v=0.7.8)](./docs/assets/nskinz-banner.svg?v=0.7.8)
+[![nSkinzCS2 offline demo cosmetic toolkit](./docs/assets/nskinz-banner.svg?v=0.7.9)](./docs/assets/nskinz-banner.svg?v=0.7.9)
 
 <h3 align="center">Offline Counter-Strike 2 cosmetic overrides for HLAE demo playback</h3>
 
@@ -10,7 +10,7 @@ Map-resource diagnostics were assisted by [Source 2 Viewer](https://s2v.app) ([V
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lyan-edit/CS2-nskinz/releases/tag/v0.7.8"><img src="https://img.shields.io/badge/release-v0.7.8-2ea043?style=flat-square" alt="Latest stable release"></a>
+  <a href="./docs/releases/v0.7.9.md"><img src="https://img.shields.io/badge/version-v0.7.9-2ea043?style=flat-square" alt="Source version"></a>
   <a href="https://github.com/Lyan-edit/CS2-nskinz/releases"><img src="https://img.shields.io/github/downloads/Lyan-edit/CS2-nskinz/total?style=flat-square&label=downloads" alt="Total downloads"></a>
   <a href="https://github.com/Lyan-edit/CS2-nskinz"><img src="https://img.shields.io/github/stars/Lyan-edit/CS2-nskinz?style=flat-square" alt="Stars"></a>
   <a href="https://github.com/Lyan-edit/CS2-nskinz/network/members"><img src="https://img.shields.io/github/forks/Lyan-edit/CS2-nskinz?style=flat-square" alt="Forks"></a>
@@ -21,20 +21,20 @@ Map-resource diagnostics were assisted by [Source 2 Viewer](https://s2v.app) ([V
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lyan-edit/CS2-nskinz/releases/download/v0.7.8/Lyan_nskinz-v0.7.8.dll"><img src="https://img.shields.io/badge/Download-Windows%20x64%20DLL-0969da?style=for-the-badge" alt="Bilingual DLL"></a>
-  <a href="https://github.com/Lyan-edit/CS2-nskinz/releases/tag/v0.7.8"><img src="https://img.shields.io/badge/Release-v0.7.8-2ea043?style=for-the-badge" alt="v0.7.8 release notes"></a>
+  <a href="https://github.com/Lyan-edit/CS2-nskinz/releases/latest"><img src="https://img.shields.io/badge/Download-Windows%20x64%20DLL-0969da?style=for-the-badge" alt="Bilingual DLL"></a>
+  <a href="./docs/releases/v0.7.9.md"><img src="https://img.shields.io/badge/Release-v0.7.9-2ea043?style=for-the-badge" alt="v0.7.9 release notes"></a>
   <a href="https://github.com/Lyan-edit/CS2-nskinz/issues/new/choose"><img src="https://img.shields.io/badge/Report%20an%20issue-f85149?style=for-the-badge" alt="Report an issue"></a>
 </p>
 
 > **Safety first:** nSkinzCS2 is intended only for offline demo playback started through HLAE with `-insecure`. Never load it on VAC-protected or online servers. The author does not guarantee account safety for use outside this scope.
 
-## What's new in v0.7.8
+## What's new in v0.7.9
 
 [Official Wiki (中文)](https://github.com/Lyan-edit/CS2-nskinz/wiki) · [Versioned manual source](docs/wiki/Home.md)
 
-Firearm finishes apply to the selected gun the player already carries, including a holstered gun. A painted firearm keeps its finish when dropped, and later pickups retain their recorded finishes. The status line reports whether the game accepted the application.
+This update targets **CS2 2000955 / 1.42.0.2** with **HLAE 2.193.2**. It refreshes the initial glove layout and version diagnostics, and supplies missing Simplified Chinese labels for 20 Singapore 2026 Champion autographs. It preserves v0.7.8 support for painting holstered firearms and keeping their finishes on drop.
 
-See the [bilingual release notes](docs/releases/v0.7.8.md). Inspected client: **CS2 2000950 / 1.42.0.1**. The reporter confirmed application and drop behavior in the preceding test build.
+Offline checks covered two client builds. In-game rendering remains unverified. See the [bilingual release notes](docs/releases/v0.7.9.md).
 
 ## Features and application routes
 
@@ -55,10 +55,10 @@ Each Apply button submits only its item. Other edits remain staged; Save/Load ed
 ## Quick start
 
 1. Fully exit CS2/HLAE carrying an older DLL. Start offline Demo playback through HLAE with `-insecure`.
-2. Download the single bilingual DLL, place it in a writable folder and run (replace with the actual path):
+2. Put the bilingual DLL in a writable folder. Run the following command with the actual path.
 
 ```text
-mirv_loadlibrary "D:\Lyan_nskinz-v0.7.8.dll"
+mirv_loadlibrary "D:\Lyan_nskinz-v0.7.9.dll"
 ```
 
 3. Press `Insert`, enter the current holder's XUID, configure an appearance and press its Apply button.
@@ -90,11 +90,11 @@ ReShade effects are controlled independently. Close the foreground panel with In
 
 This is an unmodified backbuffer capture of the current MainWindow implementation, with no game connection or keyboard simulation. It retains the five-slot sticker and model-specific placement previews.
 
-![nSkinzCS2 v0.7.8 control panel](./docs/assets/control-panel.png?v=0.7.8)
+![nSkinzCS2 v0.7.9 control panel](./docs/assets/control-panel.png?v=0.7.9)
 
 ## Source, validation and attribution
 
-The Release provides one bilingual DLL, a complete binary package, corresponding source and SHA-256 checksums. See [release evidence](docs/releases/v0.7.8.md), [CHANGELOG](CHANGELOG.md) and [release history](docs/releases).
+The Release provides one bilingual DLL, a complete binary package, corresponding source and SHA-256 checksums. See [release evidence](docs/releases/v0.7.9.md), [CHANGELOG](CHANGELOG.md) and [release history](docs/releases).
 
 Required third-party licenses and attribution are preserved in [NOTICE](NOTICE.md) and [third-party terms](THIRD_PARTY_NOTICES.md).
 

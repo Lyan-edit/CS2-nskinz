@@ -91805,7 +91805,7 @@ bool nskinzcs2::RuntimeController::TryInstallRuntimeHook(runtime::Status& status
     if (!hook_attempted_.exchange(true))
     {
         Logger::Info(
-            L"Installing Source2Client002 FrameStageNotify hook for HLAE 2.192.8 using validated vtable index " +
+            L"Installing Source2Client002 FrameStageNotify hook using validated vtable index " +
             std::to_wstring(nskinzcs2::compatibility::kFrameStageNotifyVtableIndex) + L".");
     }
 

@@ -436,6 +436,15 @@ nskinzcs2::compatibility::InstalledReport nskinzcs2::compatibility::ScanInstalle
     return report;
 }
 
+std::wstring nskinzcs2::compatibility::HlaeLauncherVersion(const std::filesystem::path& source2_module)
+{
+    // The distributed 2.193.2 x64 module has no VERSIONINFO. Read only the
+    // adjacent launcher's metadata and label it separately from the module.
+    if (source2_module.empty() || source2_module.parent_path().filename() != L"x64")
+        return {};
+    return ModuleVersion(source2_module.parent_path().parent_path() / L"HLAE.exe");
+}
+
 std::vector<std::wstring> nskinzcs2::compatibility::BuildRuntimeCompatibilityDiagnostics()
 {
     std::vector<std::wstring> lines;
@@ -446,6 +455,9 @@ std::vector<std::wstring> nskinzcs2::compatibility::BuildRuntimeCompatibilityDia
     version << L"CS2 compatibility baseline: ClientVersion=" << WidenAscii(report.client_version)
         << L", PatchVersion=" << WidenAscii(report.patch_version)
         << L", SourceRevision=" << WidenAscii(report.source_revision)
+        << L", inspected_build=" << IsInspectedBuild(report.client_version, report.patch_version, report.source_revision)
+        << L", target=" << WidenAscii(kVerifiedClientVersion) << L"/" << WidenAscii(kVerifiedPatchVersion)
+        << L"/" << WidenAscii(kVerifiedSourceRevision)
         << L", VersionDate=" << WidenAscii(report.version_date)
         << L", VersionTime=" << WidenAscii(report.version_time) << L'.';
     lines.push_back(version.str());
@@ -472,12 +484,15 @@ std::vector<std::wstring> nskinzcs2::compatibility::BuildRuntimeCompatibilityDia
         << L", path=" << (hlae_path.empty() ? L"<unavailable>" : hlae_path.wstring())
         << L", file_version=";
     const auto hlae_version = ModuleVersion(hlae_path);
-    hlae << (hlae_version.empty() ? L"<unavailable>" : hlae_version) << L'.';
+    const auto launcher = HlaeLauncherVersion(hlae_path);
+    hlae << (hlae_version.empty() ? L"<unavailable>" : hlae_version)
+         << L", launcher_version=" << (launcher.empty() ? L"<unavailable>" : launcher)
+         << L", target=" << WidenAscii(kVerifiedHlaeVersion) << L'.';
     lines.push_back(hlae.str());
     return lines;
 }
 
-bool nskinzcs2::compatibility::IsHlae21911InterfaceCombination(
+bool nskinzcs2::compatibility::IsSupportedInterfaceCombination(
     const std::string_view source2_client,
     const std::string_view resource_system,
     const std::string_view file_system) noexcept

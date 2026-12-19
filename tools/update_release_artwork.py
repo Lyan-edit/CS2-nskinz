@@ -37,6 +37,9 @@ def main() -> None:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     version = re.search(r'kVersion = "([^"]+)"', (ROOT / "src/Core/BuildConfig.hpp").read_text()).group(1)
+    project = (ROOT / "nSkinzCS2.vcxproj").read_text(encoding="utf-8")
+    if f"<NSkinzVersion>{version}</NSkinzVersion>" not in project:
+        raise ValueError("DLL filename / Windows version resource does not match BuildConfig.hpp")
     banner = ROOT / "docs/assets/nskinz-banner.svg"
     picture = ROOT / "docs/assets/control-panel.png"
     record = ROOT / "docs/assets/control-panel.capture.json"

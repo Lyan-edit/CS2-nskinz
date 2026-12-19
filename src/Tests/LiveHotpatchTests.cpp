@@ -3,6 +3,8 @@
 #include "Core/BuildConfig.hpp"
 #include "Core/Config.hpp"
 #include "Core/SmartApply.hpp"
+#include "Runtime/GloveVisualRefresh.hpp"
+#include "../../third_party/live_cosmetics/src/game.h"
 #include <iostream>
 #include <array>
 #include <fstream>
@@ -14,6 +16,12 @@ void RunLiveExtrasTests();
 void RunLiveHotpatchTests() {
     using namespace nskinzcs2;
     Check(build::kLiveHotpatchTest,"test build flag must be enabled");
+    const auto& defaults = live_port::O;
+    Check(runtime::GloveVisualSchemaMatches(defaults.pawn_EconGloves, defaults.pawn_NeedToReApplyGloves,
+        defaults.pawn_EconGlovesChanged, defaults.item_Initialized),
+        "the live adapter's initial glove layout must agree with the verified pawn schema");
+    Check(defaults.weapon_CustomEconReloadEventId == 0x1b64,
+        "the live adapter's initial weapon reload field must match the inspected clients");
     Check(live_test::ProbePausedPlaybackDispatchForTests(),"paused Demo reload must dispatch without network PostDataUpdate callbacks");
     std::cout<<"paused_demo_reload_without_packets=PASS; frame_start_and_render_fallback=PASS; command_dispatched_once=PASS\n";
     // Captured 2026-11-18: demo 14192, client 14198, requested Sport 5030,

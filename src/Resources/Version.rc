@@ -1,0 +1,31 @@
+#include <winver.h>
+
+#define NS_STRING_INNER(x) #x
+#define NS_STRING(x) NS_STRING_INNER(x)
+
+1 VERSIONINFO
+ FILEVERSION NSKINZ_VERSION_TUPLE
+ PRODUCTVERSION NSKINZ_VERSION_TUPLE
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+ FILEFLAGS 0
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_DLL
+ FILESUBTYPE 0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "nSkinzCS2 offline Demo cosmetics"
+            VALUE "FileVersion", NS_STRING(NSKINZ_VERSION)
+            VALUE "InternalName", "nSkinzCS2"
+            VALUE "OriginalFilename", "Lyan_nskinz-v" NS_STRING(NSKINZ_VERSION) ".dll"
+            VALUE "ProductName", "nSkinzCS2"
+            VALUE "ProductVersion", NS_STRING(NSKINZ_VERSION)
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
